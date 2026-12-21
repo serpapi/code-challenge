@@ -51,6 +51,50 @@ RSpec.describe GoogleCarousel do
     end
   end
 
+  describe 'variant with renamed classes and ids (FixtureBuilder::RenamedClasses)' do
+    subject(:items) { items_of(:renamed_classes) }
+
+    it_behaves_like 'a carousel page', count: 47, inline_images: 8
+
+    it 'still matches files/expected-array.json exactly, key order included' do
+      expect(JSON.generate(items)).to eq(JSON.generate(expected))
+    end
+  end
+
+  describe 'variant with a knowledge panel layout (FixtureBuilder::PanelLayout)' do
+    subject(:items) { items_of(:panel_layout) }
+
+    let(:layout) { FixtureBuilder::PanelLayout }
+    let(:expected_with_changed_images) do
+      expected.each_with_index.map do |item, index|
+        next item.merge('image' => nil) if layout::NO_IMAGE.include?(index)
+        next item.merge('image' => layout.fallback_url(index)) if layout::SCRIPT_REMOVED.include?(index)
+
+        item
+      end
+    end
+
+    it_behaves_like 'a carousel page', count: 47, inline_images: 4
+
+    it 'matches expected-array.json with the documented image changes' do
+      expect(JSON.generate(items)).to eq(JSON.generate(expected_with_changed_images))
+    end
+
+    it 'falls back to data-src where the inline script was removed' do
+      expect(items.values_at(*layout::SCRIPT_REMOVED).map { |item| item[:image] })
+        .to eq(layout::SCRIPT_REMOVED.map { |index| layout.fallback_url(index) })
+    end
+
+    it 'returns nil images where the page holds none' do
+      expect(items.values_at(*layout::NO_IMAGE)).to all(include(image: nil))
+      expect(items.count { |item| item[:image].nil? }).to eq(2)
+    end
+
+    it 'does not take the "People also search for" links' do
+      expect(items.map { |item| item[:name] }).not_to include(*layout::RELATED)
+    end
+  end
+
   describe 'a page without a carousel' do
     it 'returns an empty array' do
       expect(described_class.extract('<html><body><a href="/search?q=x">x</a></body></html>')).to eq([])

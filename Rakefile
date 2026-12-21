@@ -13,4 +13,16 @@ task :extract, [:page] do |_task, args|
   ruby 'bin/extract', args[:page]
 end
 
+desc 'Write the generated test pages to tmp/fixtures/ to look at them'
+task :fixtures do
+  require_relative 'spec/support/fixture_builder'
+
+  mkdir_p 'tmp/fixtures'
+  FixtureBuilder::VARIANTS.each_key do |variant|
+    path = "tmp/fixtures/#{variant.to_s.tr('_', '-')}.html"
+    File.write(path, FixtureBuilder.build(variant))
+    puts path
+  end
+end
+
 task default: %i[spec rubocop]

@@ -2,14 +2,16 @@
 
 require 'json'
 require_relative '../lib/google_carousel'
+require_relative 'support/fixture_builder'
 
-# Extracts each test page only once.
+# Extracts each test page only once: a path in the repository or the name
+# of a FixtureBuilder variant.
 module PageHelpers
   ROOT = File.expand_path('..', __dir__)
   EXTRACTED = Hash.new { |cache, page| cache[page] = GoogleCarousel.extract(PageHelpers.page_html(page)) }
 
   def self.page_html(page)
-    File.read(File.join(ROOT, page))
+    page.is_a?(Symbol) ? FixtureBuilder.build(page) : File.read(File.join(ROOT, page))
   end
 
   def items_of(page)
