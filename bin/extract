@@ -1,0 +1,25 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Prints the carousel items of a saved Google results page as JSON.
+#
+#   bin/extract files/van-gogh-paintings.html
+#   bin/extract --key artworks files/van-gogh-paintings.html
+
+ENV['BUNDLE_GEMFILE'] ||= File.expand_path('../Gemfile', __dir__)
+require 'bundler/setup'
+require 'json'
+require 'optparse'
+require_relative '../lib/google_carousel'
+
+key = nil
+parser = OptionParser.new do |opts|
+  opts.banner = 'Usage: bin/extract [--key NAME] PAGE.html'
+  opts.on('--key NAME', 'wrap the array in an object, e.g. {"artworks": [...]}') { |name| key = name }
+end
+parser.parse!
+
+abort(parser.banner) unless ARGV.size == 1
+
+items = GoogleCarousel.extract(File.read(ARGV.first))
+puts JSON.pretty_generate(key ? { key => items } : items)

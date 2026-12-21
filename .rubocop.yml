@@ -1,0 +1,24 @@
+plugins:
+  - rubocop-rspec
+
+AllCops:
+  TargetRubyVersion: 3.2
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - 'vendor/**/*'
+
+Layout/LineLength:
+  Max: 120
+
+# Spec examples here check several fields of one parsed item together.
+RSpec/MultipleExpectations:
+  Max: 3
+
+RSpec/ExampleLength:
+  Max: 8
+
+# The CLI spec describes a script, not a class.
+RSpec/DescribeClass:
+  Exclude:
+    - 'spec/cli_spec.rb'
