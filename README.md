@@ -1,3 +1,7 @@
+> **Solution:** Ruby + Nokogiri extractor with RSpec tests, written with Claude Code and reviewed and tested by Kyrylo Buchynskyi.
+> How to run it, the approach, how the two extra test pages are built and the known limits are in [SOLUTION.md](SOLUTION.md).
+> Quick start: `bundle install && bundle exec rspec`, then `bin/extract files/van-gogh-paintings.html`.
+
 # Extract Van Gogh Paintings Code Challenge
 
 Goal is to extract a list of Van Gogh paintings from the attached Google search results page.
